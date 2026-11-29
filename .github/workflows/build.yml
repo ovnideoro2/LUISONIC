@@ -1,0 +1,57 @@
+name: Compilar VST3 (Windows 64-bit)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Prueba offline del motor de audio
+        shell: cmd
+        run: |
+          cl /nologo /EHsc /O2 /std:c++17 tools\test_dsp.cpp /Fe:test_dsp.exe
+          test_dsp.exe
+
+      - name: Configurar
+        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+
+      - name: Compilar
+        run: cmake --build build --config Release --target LuisonicFM_VST3 LuisonicFMMulti_VST3 --parallel 4
+
+      - name: Comprobar compatibilidad con Windows 10 1511 (Luisonic FM)
+        shell: pwsh
+        run: |
+          $dll = Get-ChildItem -Recurse build -Filter "Luisonic FM.vst3" -File | Select-Object -First 1
+          ./tools/check_imports.ps1 -Path $dll.FullName
+
+      - name: Comprobar compatibilidad con Windows 10 1511 (Luisonic FM Multi)
+        shell: pwsh
+        run: |
+          $dll = Get-ChildItem -Recurse build -Filter "Luisonic FM Multi.vst3" -File | Select-Object -First 1
+          ./tools/check_imports.ps1 -Path $dll.FullName
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LuisonicFM-VST3-win64
+          path: build/LuisonicFM_artefacts/Release/VST3/Luisonic FM.vst3
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LuisonicFM-Multi-VST3-win64
+          path: build/LuisonicFMMulti_artefacts/Release/VST3/Luisonic FM Multi.vst3
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: imports-report
+          path: imports.txt
+          if-no-files-found: ignore
