@@ -92,7 +92,13 @@ LuisonicProcessor::~LuisonicProcessor()
 
 void LuisonicProcessor::prepareToPlay(double sampleRate, int)
 {
-    engine.prepare((float) sampleRate);
+    // El host llama a prepareToPlay cada vez que se activa/desactiva una salida del Multi. Si el sample rate no cambio, el motor
+    // ya esta listo: volver a reservar los buffers de delay/reverb de las 6 voces mientras el audio corre es innecesario y riesgoso.
+    if (sampleRate != enginePreparedSr)
+    {
+        engine.prepare((float) sampleRate);
+        enginePreparedSr = sampleRate;
+    }
     internalPos16 = 0.0; lastInternal = false; wasRunning = false;
 }
 

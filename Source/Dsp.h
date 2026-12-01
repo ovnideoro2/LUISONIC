@@ -371,7 +371,7 @@ public:
                 if (!std::isfinite(l)) l = 0.f;
                 if (!std::isfinite(r)) r = 0.f;
                 if (vOut != nullptr && vOut[v * 2] != nullptr && vOut[v * 2 + 1] != nullptr) {
-                    vOut[v * 2][s] = l; vOut[v * 2 + 1][s] = r;   // salida propia: no suena en el Main (como Titanwerk Multi)
+                    vOut[v * 2][s] = clampf(l, -4.f, 4.f); vOut[v * 2 + 1][s] = clampf(r, -4.f, 4.f);   // salida propia: no suena en el Main (como Titanwerk Multi). Tope de seguridad +12 dBFS (no toca el sonido normal)
                     continue;
                 }
                 oL += l; oR += r;

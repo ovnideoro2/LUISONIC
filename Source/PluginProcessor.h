@@ -115,6 +115,7 @@ private:
     std::thread oneShotThread;
 
     lf::Engine engine;
+    double enginePreparedSr = 0.0;   // sample rate con el que se preparo el motor (0 = todavia no)
     std::atomic<float>* vp[6][lf::NK] = {};
     std::atomic<float>* vfp[6][lf::VF_N] = {};
     std::atomic<float>* mutep[6] = {};

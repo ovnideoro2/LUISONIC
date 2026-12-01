@@ -51,7 +51,8 @@ foreach(lf_target LuisonicFM LuisonicFMMulti)
     target_compile_definitions(${lf_target} PUBLIC
         JUCE_WEB_BROWSER=0
         JUCE_USE_CURL=0
-        JUCE_VST3_CAN_REPLACE_VST2=0)
+        JUCE_VST3_CAN_REPLACE_VST2=0
+        JUCE_VST3_EMULATE_MIDI_CC_WITH_PARAMETERS=0)   # sin los 2080 parametros MIDI CC fantasma (Live los enumera en cada cambio de ruteo)
 
     target_link_libraries(${lf_target}
         PRIVATE
